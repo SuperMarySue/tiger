@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老虎机游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: linear-gradient(145deg, #2d2d44, #1a1a2e);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #ffd700;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .balance-display {
+            background: linear-gradient(145deg, #1a1a2e, #0f0f1a);
+            border-radius: 15px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            border: 2px solid #ffd700;
+        }
+
+        .balance-display span {
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .balance-display .coins {
+            color: #ffd700;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .slot-machine {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(145deg, #0f0f1a, #1a1a2e);
+            border-radius: 20px;
+            border: 3px solid #333;
+        }
+
+        .reel-container {
+            width: 100px;
+            height: 120px;
+            background: linear-gradient(145deg, #fff, #e0e0e0);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .reel {
+            position: absolute;
+            width: 100%;
+            transition: transform 0.1s ease-out;
+        }
+
+        .symbol {
+            width: 100px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            background: linear-gradient(180deg, #fff 0%, #f0f0f0 100%);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .bet-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bet-controls label {
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .bet-controls input {
+            width: 80px;
+            padding: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            background: #1a1a2e;
+            color: #ffd700;
+        }
+
+        .spin-btn {
+            background: linear-gradient(145deg, #ff4444, #cc0000);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 5px 20px rgba(255, 0, 0, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 30px rgba(255, 0, 0, 0.6),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .spin-btn:disabled {
+            background: linear-gradient(145deg, #666, #444);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .message {
+            min-height: 40px;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .message.win {
+            color: #00ff00;
+            animation: pulse 0.5s ease infinite;
+        }
+
+        .message.jackpot {
+            color: #ffd700;
+            font-size: 1.8rem;
+            animation: jackpot 0.3s ease infinite;
+        }
+
+        .message.lose {
+            color: #ff6666;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes jackpot {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .paytable {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+        }
+
+        .paytable h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .paytable-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 20px;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .paytable-row:last-child {
+            border-bottom: none;
+        }
+
+        .paytable-symbols {
+            font-size: 1.5rem;
+        }
+
+        .paytable-payout {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .spinning .reel {
+            animation: spin 0.1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-120px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎰 老虎机 🎰</h1>
+        
+        <div class="balance-display">
+            <span>💰 余额: </span>
+            <span class="coins" id="balance">1000</span>
+            <span> 金币</span>
+        </div>
+
+        <div class="slot-machine" id="slotMachine">
+            <div class="reel-container">
+                <div class="reel" id="reel1"></div>
+            </div>
+            <div class="reel-container">
+                <div class="reel" id="reel2"></div>
+            </div>
+            <div class="reel-container">
+                <div class="reel" id="reel3"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="bet-controls">
+                <label>下注金额:</label>
+                <input type="number" id="betAmount" value="10" min="1" max="1000">
+            </div>
+            <button class="spin-btn" id="spinBtn" onclick="spin()">🎲 旋转!</button>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="paytable">
+            <h3>📋 赔率表</h3>
+            <div class="paytable-row">
+                <span class="paytable-symbols">💎💎💎</span>
+                <span class="paytable-payout">x50 (大奖!)</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">7️⃣7️⃣7️⃣</span>
+                <span class="paytable-payout">x30</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">🍒🍒🍒</span>
+                <span class="paytable-payout">x20</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">🍋🍋🍋</span>
+                <span class="paytable-payout">x15</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">🍊🍊🍊</span>
+                <span class="paytable-payout">x10</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">🍇🍇🍇</span>
+                <span class="paytable-payout">x8</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">⭐⭐⭐</span>
+                <span class="paytable-payout">x5</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-symbols">任意两个相同</span>
+                <span class="paytable-payout">x2</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const symbols = ['💎', '7️⃣', '🍒', '🍋', '🍊', '🍇', '⭐'];
+        const payouts = {
+            '💎': 50,
+            '7️⃣': 30,
+            '🍒': 20,
+            '🍋': 15,
+            '🍊': 10,
+            '🍇': 8,
+            '⭐': 5
+        };
+
+        let balance = 1000;
+        let isSpinning = false;
+
+        function initReels() {
+            for (let i = 1; i <= 3; i++) {
+                const reel = document.getElementById(`reel${i}`);
+                reel.innerHTML = '';
+                for (let j = 0; j < 20; j++) {
+                    const symbolDiv = document.createElement('div');
+                    symbolDiv.className = 'symbol';
+                    symbolDiv.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    reel.appendChild(symbolDiv);
+                }
+            }
+        }
+
+        function getRandomSymbol() {
+            const weights = [1, 2, 3, 4, 5, 6, 7];
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+            let random = Math.random() * totalWeight;
+            
+            for (let i = 0; i < symbols.length; i++) {
+                random -= weights[i];
+                if (random <= 0) {
+                    return symbols[i];
+                }
+            }
+            return symbols[symbols.length - 1];
+        }
+
+        function spin() {
+            if (isSpinning) return;
+
+            const betInput = document.getElementById('betAmount');
+            const bet = parseInt(betInput.value);
+            
+            if (bet <= 0) {
+                showMessage('请输入有效的下注金额!', 'lose');
+                return;
+            }
+            
+            if (bet > balance) {
+                showMessage('余额不足!', 'lose');
+                return;
+            }
+
+            balance -= bet;
+            updateBalance();
+            
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('slotMachine').classList.add('spinning');
+            showMessage('旋转中...', '');
+
+            const results = [getRandomSymbol(), getRandomSymbol(), getRandomSymbol()];
+            
+            const spinDurations = [1000, 1500, 2000];
+            
+            for (let i = 1; i <= 3; i++) {
+                const reel = document.getElementById(`reel${i}`);
+                reel.innerHTML = '';
+                
+                for (let j = 0; j < 20; j++) {
+                    const symbolDiv = document.createElement('div');
+                    symbolDiv.className = 'symbol';
+                    if (j === 19) {
+                        symbolDiv.textContent = results[i - 1];
+                    } else {
+                        symbolDiv.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    }
+                    reel.appendChild(symbolDiv);
+                }
+                
+                reel.style.transition = 'none';
+                reel.style.transform = 'translateY(0)';
+                
+                setTimeout(() => {
+                    reel.style.transition = `transform ${spinDurations[i - 1]}ms cubic-bezier(0.15, 0.85, 0.35, 1)`;
+                    reel.style.transform = `translateY(-${19 * 120}px)`;
+                }, 50);
+            }
+
+            setTimeout(() => {
+                document.getElementById('slotMachine').classList.remove('spinning');
+                checkWin(results, bet);
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+            }, 2200);
+        }
+
+        function checkWin(results, bet) {
+            const [s1, s2, s3] = results;
+            
+            if (s1 === s2 && s2 === s3) {
+                const multiplier = payouts[s1];
+                const winAmount = bet * multiplier;
+                balance += winAmount;
+                updateBalance();
+                
+                if (s1 === '💎') {
+                    showMessage(`🎉 大奖! 赢得 ${winAmount} 金币! 🎉`, 'jackpot');
+                } else {
+                    showMessage(`🎊 恭喜! 三个 ${s1} 赢得 ${winAmount} 金币!`, 'win');
+                }
+            } else if (s1 === s2 || s2 === s3 || s1 === s3) {
+                const winAmount = bet * 2;
+                balance += winAmount;
+                updateBalance();
+                showMessage(`👍 两个相同! 赢得 ${winAmount} 金币!`, 'win');
+            } else {
+                showMessage('😢 没有中奖，再试一次!', 'lose');
+            }
+
+            if (balance <= 0) {
+                setTimeout(() => {
+                    if (confirm('游戏结束! 你的金币用完了。是否重新开始?')) {
+                        balance = 1000;
+                        updateBalance();
+                        showMessage('新游戏开始! 祝你好运!', '');
+                    }
+                }, 500);
+            }
+        }
+
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance;
+            document.getElementById('betAmount').max = balance;
+        }
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+        }
+
+        initReels();
+    </script>
+</body>
+</html>
